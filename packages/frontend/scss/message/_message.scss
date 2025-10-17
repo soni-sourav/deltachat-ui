@@ -82,12 +82,12 @@ $info-text-max-width: 400px;
     display: inline-block;
     max-width: 100%;
     border-radius: 16px;
-    --msg-container-padding-horizontal: 12px;
-    --msg-container-padding-top: 10px;
+    --msg-container-padding-horizontal: 16px;
+    --msg-container-padding-top: 16px;
     padding-inline-end: var(--msg-container-padding-horizontal);
     padding-inline-start: var(--msg-container-padding-horizontal);
     padding-top: var(--msg-container-padding-top);
-    padding-bottom: 10px;
+    padding-bottom: 16px;
 
     .msg-body {
       &.msg-body--clickable {
@@ -100,7 +100,7 @@ $info-text-max-width: 400px;
       }
 
       & > .text {
-        color: var(--messageText);
+        // color: var(--messageText);
         font-size: 14px;
         line-height: 18px;
         text-align: start;
@@ -269,6 +269,26 @@ $info-text-max-width: 400px;
     .message-attachment-media {
       border-end-start-radius: 1px;
     }
+    .msg-body{
+      color: var(--messageIncomingTextColor);
+
+      &,
+      .document-wrapper {
+        .message-attachment-generic {
+          background-color: #7F66C5;
+          
+          &,
+          .text-part{
+            .name{
+              color: white;
+            }
+            .size{
+              color: white;
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -323,6 +343,26 @@ $info-text-max-width: 400px;
     &,
     .message-attachment-media {
       border-end-end-radius: 1px;
+    }
+    .msg-body{
+      color: var(--messageOutgoingTextColor);
+
+      &,
+      .document-wrapper {
+        .message-attachment-generic {
+          background-color: white;
+          
+          &,
+          .text-part{
+            .name{
+              color: #010101;
+            }
+            .size{
+              color: #010101;
+            }
+          }
+        }
+      }
     }
   }
 }

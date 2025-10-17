@@ -9,6 +9,7 @@ import React, {
 } from 'react'
 import reactStringReplace from 'react-string-replace'
 import classNames from 'classnames'
+import type { IconName } from '.././Icon'
 import { C, T } from '@deltachat/jsonrpc-client'
 import { debounce } from 'debounce'
 
@@ -309,6 +310,7 @@ function buildContextMenu(
     showReply && {
       label: tx('notify_reply_button'),
       action: setQuoteInDraft.bind(null, message.id),
+      rightIcon: 'reply',
     },
     // Reply privately
     showReplyPrivately && {
@@ -321,11 +323,13 @@ function buildContextMenu(
     {
       label: tx('forward'),
       action: openForwardDialog.bind(null, openDialog, message),
+      rightIcon: 'forward',
     },
     // Send emoji reaction
     showSendReaction && {
       label: tx('react'),
       action: handleReactClick,
+      rightIcon: 'reaction',
     },
     showEdit && {
       // Not `tx('edit_message')`.
@@ -343,6 +347,7 @@ function buildContextMenu(
         label: tx('save'),
         action: () =>
           BackendRemote.rpc.saveMsgs(selectedAccountId(), [message.id]),
+        rightIcon: 'bookmark-line',
       },
     // Unsave
     isSavedMessage && {
@@ -354,6 +359,7 @@ function buildContextMenu(
           ])
         }
       },
+      rightIcon: 'bookmark-filled',
     },
     // Save attachment as
     showAttachmentOptions && {
@@ -365,6 +371,7 @@ function buildContextMenu(
       isLink && {
         label: tx('menu_copy_link_to_clipboard'),
         action: () => runtime.writeClipboardText(link),
+        rightIcon: 'copy',
       },
     // copy item (selection or all text)
     text !== '' && copy_item,
@@ -374,6 +381,7 @@ function buildContextMenu(
       action: () => {
         runtime.writeClipboardImage(message.file as string)
       },
+      rightIcon: 'copy',
     },
     // Copy videocall link to clipboard
     message.videochatUrl !== null &&
@@ -381,6 +389,7 @@ function buildContextMenu(
         label: tx('menu_copy_link_to_clipboard'),
         action: () =>
           runtime.writeClipboardText(message.videochatUrl as string),
+        rightIcon: 'copy',
       },
     // Open Attachment
     showAttachmentOptions &&
@@ -430,6 +439,7 @@ function buildContextMenu(
     {
       label: tx('info'),
       action: openMessageInfo.bind(null, openDialog, message),
+      rightIcon: 'info',
     },
     { type: 'separator' },
     // Delete message
@@ -442,6 +452,8 @@ function buildContextMenu(
         message,
         chat
       ),
+      rightIcon: 'trash',
+      danger: true,
     },
   ]
 }
@@ -858,122 +870,125 @@ export default function Message(props: {
           tabIndex={-1}
         />
       )}
-      <div
-        className='msg-container'
-        style={{ borderColor: message.sender.color }}
-        ref={messageContainerRef}
-      >
-        {message.isForwarded && (
-          <ForwardedTitle
-            contact={message.sender}
-            onContactClick={onContactClick}
-            direction={direction}
-            conversationType={conversationType}
-            overrideSenderName={message.overrideSenderName}
-            tabIndex={tabindexForInteractiveContents}
-          />
-        )}
-        {!message.isForwarded && (
-          <div
-            className={classNames('author-wrapper', {
-              'can-hide':
-                (!message.overrideSenderName && direction === 'outgoing') ||
-                !showAuthor,
-            })}
-          >
-            <AuthorName
+      <div style={{ display: "flex", flexDirection: "column"}}>
+        <div
+          className='msg-container'
+          style={{ borderColor: message.sender.color }}
+          ref={messageContainerRef}
+        >
+          {message.isForwarded && (
+            <ForwardedTitle
               contact={message.sender}
               onContactClick={onContactClick}
+              direction={direction}
+              conversationType={conversationType}
               overrideSenderName={message.overrideSenderName}
               tabIndex={tabindexForInteractiveContents}
             />
-          </div>
-        )}
-        <div
-          className={classNames('msg-body', {
-            'msg-body--clickable': onClickMessageBody,
-          })}
-          onClick={onClickMessageBody}
-          tabIndex={onClickMessageBody ? tabindexForInteractiveContents : -1}
-        >
-          {message.quote !== null && (
-            <Quote
-              quote={message.quote}
-              msgParentId={message.id}
-              // FYI the quote is not always interactive,
-              // e.g. when `quote.kind === 'JustText'`.
-              tabIndex={tabindexForInteractiveContents}
-            />
           )}
-          {showAttachment(message) && (
-            <Attachment
-              text={text || undefined}
-              message={message}
-              tabindexForInteractiveContents={tabindexForInteractiveContents}
-            />
-          )}
-          {message.viewType === 'Webxdc' && (
-            <WebxdcMessageContent
-              tabindexForInteractiveContents={tabindexForInteractiveContents}
-              message={message}
-            ></WebxdcMessageContent>
-          )}
-          {message.viewType === 'Vcard' && (
-            <VCardComponent
-              message={message}
-              tabindexForInteractiveContents={tabindexForInteractiveContents}
-            ></VCardComponent>
-          )}
-          {content}
-          {hasHtml && (
-            <button
-              onClick={openMessageHTML.bind(null, message.id)}
-              className='show-html'
-              tabIndex={tabindexForInteractiveContents}
-            >
-              {tx('show_full_message')}
-            </button>
-          )}
-          <footer
-            className={classNames(styles.messageFooter, {
-              [styles.onlyMedia]: isWithoutText,
-              [styles.withReactionsNoText]: isWithoutText && message.reactions,
-            })}
-          >
-            <MessageMetaData
-              fileMime={fileMime}
-              direction={direction}
-              status={status}
-              downloadState={downloadState}
-              isEdited={message.isEdited}
-              hasText={hasText}
-              hasLocation={hasLocation}
-              timestamp={message.timestamp * 1000}
-              encrypted={message.showPadlock}
-              isSavedMessage={isOrHasSavedMessage}
-              onClickError={openMessageInfo.bind(null, openDialog, message)}
-              viewType={message.viewType}
-              tabindexForInteractiveContents={tabindexForInteractiveContents}
-            />
+          {!message.isForwarded && (
             <div
-              // TODO the "+1" count aria-live announcment is perhaps not great
-              // out of context.
-              // Also the "show ReactionsDialog" button gets announced.
-              aria-live='polite'
-              aria-relevant='all'
+              className={classNames('author-wrapper', {
+                'can-hide':
+                  (!message.overrideSenderName && direction === 'outgoing') ||
+                  !showAuthor,
+              })}
             >
-              {message.reactions && (
-                <Reactions
-                  reactions={message.reactions}
-                  tabindexForInteractiveContents={
-                    tabindexForInteractiveContents
-                  }
-                  messageWidth={messageWidth}
-                />
-              )}
+              <AuthorName
+                contact={message.sender}
+                onContactClick={onContactClick}
+                overrideSenderName={message.overrideSenderName}
+                tabIndex={tabindexForInteractiveContents}
+              />
             </div>
-          </footer>
+          )}
+          {/* <p>Document File</p> */}
+          <div
+            className={classNames('msg-body', {
+              'msg-body--clickable': onClickMessageBody,
+            })}
+            onClick={onClickMessageBody}
+            tabIndex={onClickMessageBody ? tabindexForInteractiveContents : -1}
+          >
+            {message.quote !== null && (
+              <Quote
+                quote={message.quote}
+                msgParentId={message.id}
+                // FYI the quote is not always interactive,
+                // e.g. when `quote.kind === 'JustText'`.
+                tabIndex={tabindexForInteractiveContents}
+              />
+            )}
+            {showAttachment(message) && (
+              <Attachment
+                text={text || undefined}
+                message={message}
+                tabindexForInteractiveContents={tabindexForInteractiveContents}
+              />
+            )}
+            {message.viewType === 'Webxdc' && (
+              <WebxdcMessageContent
+                tabindexForInteractiveContents={tabindexForInteractiveContents}
+                message={message}
+              ></WebxdcMessageContent>
+            )}
+            {message.viewType === 'Vcard' && (
+              <VCardComponent
+                message={message}
+                tabindexForInteractiveContents={tabindexForInteractiveContents}
+              ></VCardComponent>
+            )}
+            {content}
+            {hasHtml && (
+              <button
+                onClick={openMessageHTML.bind(null, message.id)}
+                className='show-html'
+                tabIndex={tabindexForInteractiveContents}
+              >
+                {tx('show_full_message')}
+              </button>
+            )}
+          </div>
         </div>
+        <footer
+          className={classNames(styles.messageFooter, {
+            [styles.onlyMedia]: isWithoutText,
+            [styles.withReactionsNoText]: isWithoutText && message.reactions,
+          })}
+        >
+          <MessageMetaData
+            fileMime={fileMime}
+            direction={direction}
+            status={status}
+            downloadState={downloadState}
+            isEdited={message.isEdited}
+            hasText={hasText}
+            hasLocation={hasLocation}
+            timestamp={message.timestamp * 1000}
+            encrypted={message.showPadlock}
+            isSavedMessage={isOrHasSavedMessage}
+            onClickError={openMessageInfo.bind(null, openDialog, message)}
+            viewType={message.viewType}
+            tabindexForInteractiveContents={tabindexForInteractiveContents}
+          />
+          <div
+            // TODO the "+1" count aria-live announcment is perhaps not great
+            // out of context.
+            // Also the "show ReactionsDialog" button gets announced.
+            aria-live='polite'
+            aria-relevant='all'
+          >
+            {message.reactions && (
+              <Reactions
+                reactions={message.reactions}
+                tabindexForInteractiveContents={
+                  tabindexForInteractiveContents
+                }
+                messageWidth={messageWidth}
+              />
+            )}
+          </div>
+        </footer>
       </div>
       <ShortcutMenu
         chat={props.chat}

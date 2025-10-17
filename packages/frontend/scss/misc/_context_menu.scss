@@ -35,7 +35,9 @@
   background-color: var(--bgPrimary);
   color: var(--textPrimary);
 
-  border-radius: 3px;
+  border-radius: 16px;
+  border-color: #D1D1D1;
+  border-width: 1px;
   overflow: hidden;
 
   box-shadow:
@@ -56,29 +58,43 @@
     @include mixins.button-reset;
     width: 100%;
     line-height: 20px;
-    padding: 5px 12px;
+    padding: 12px;
+    gap: 20px;
     white-space: nowrap;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
 
-    & .left-icon {
-      background-color: var(--iconBackground);
-      margin: 0 5px 0 0;
-    }
 
     & .right-icon {
       width: 18px;
       height: 18px;
+      background-color: var(--textPrimary);
       margin-inline-start: auto;
-      @include mixins.color-svg(
-        './images/icons/navigate_next.svg',
-        var(--textPrimary),
-        100%
-      );
-      transform: translate(10px, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
       &:dir(rtl) {
         transform: rotate(180deg) translate(10px, 0);
+      }
+    }
+
+    &.danger {
+      color: var(--dangerColor);
+
+      .left-icon,
+      .right-icon {
+        background-color: var(--dangerColor);
+        svg {
+          stroke: var(--dangerColor);
+          fill: var(--dangerColor);
+        }
+      }
+
+      &:hover,
+      &.selected {
+        background-color: rgba(229, 57, 53, 0.1); // subtle red hover
       }
     }
 

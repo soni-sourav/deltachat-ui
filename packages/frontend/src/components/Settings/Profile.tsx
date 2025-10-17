@@ -20,6 +20,8 @@ export default function Profile({ settingsStore }: Props) {
     settingsStore.selfContact.address
   )
 
+  console.log('Profile Details', settingsStore);
+
   const profileImagePath = settingsStore.selfContact.profileImage || ''
 
   const profileName =

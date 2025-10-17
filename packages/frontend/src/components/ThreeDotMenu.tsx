@@ -81,6 +81,7 @@ export function useThreeDotMenu(selectedChat?: T.FullChat) {
             0
           )
         },
+        rightIcon: 'search',
       },
       // See https://github.com/deltachat/deltachat-android/blob/fd4a377752cc6778f161590fde2f9ab29c5d3011/src/main/java/org/thoughtcrime/securesms/ConversationActivity.java#L445-L447.
       canSend &&
@@ -100,6 +101,7 @@ export function useThreeDotMenu(selectedChat?: T.FullChat) {
       !selectedChat.isMuted
         ? {
             label: tx('menu_mute'),
+            rightIcon: 'mute',
             subitems: [
               {
                 label: tx('mute_for_one_hour'),
@@ -183,17 +185,21 @@ export function useThreeDotMenu(selectedChat?: T.FullChat) {
               BackendRemote.rpc.setChatVisibility(accountId, chatId, 'Archived')
               unselectChat()
             },
+            rightIcon: 'download',
           },
       { type: 'separator' },
       !isGroup &&
         !(isSelfTalk || isDeviceChat) && {
           label: tx('menu_block_contact'),
           action: onBlockContact,
+          rightIcon: 'blocked',
+          danger: true,
         },
       isGroup &&
         selfInGroup && {
           label: tx('menu_leave_group'),
           action: onLeaveGroup,
+          rightIcon: 'leave',
         },
       {
         label: tx('clear_chat'),
@@ -202,6 +208,8 @@ export function useThreeDotMenu(selectedChat?: T.FullChat) {
       {
         label: tx('menu_delete_chat'),
         action: onDeleteChat,
+        rightIcon: 'trash',
+        danger: true,
       },
     ]
   }
